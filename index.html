@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo SPMB Advance — Cek Status & Bukti Pendaftaran</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: #eef3f3; color: #1f2a2e; }
+  .demo-bar { background: #0b3236; color: #d7f0ec; padding: 10px 14px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .demo-bar b { color: #fff; }
+  .demo-bar .seg { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .demo-bar button { border: 1px solid #2dd4bf; background: transparent; color: #d7f0ec; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .demo-bar button.on { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .site-head { background: #fff; border-bottom: 3px solid #0f766e; }
+  .site-head .wrap { max-width: 1060px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; border-radius: 50%; background: #0f766e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex: none; }
+  .site-head h1 { font-size: 19px; color: #0b3236; letter-spacing: .2px; }
+  .site-head p { font-size: 12.5px; color: #5b6b70; }
+  nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+  nav a { color: #33484d; text-decoration: none; }
+  nav a.act { color: #0f766e; font-weight: 700; }
+  @media (max-width: 640px) { nav { display: none; } }
+  .page { max-width: 1060px; margin: 0 auto; padding: 26px 16px 60px; }
+  .narrow { max-width: 480px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid #dbe5e4; border-radius: 14px; padding: 22px; box-shadow: 0 2px 10px rgba(11,50,54,.05); }
+  .card h2 { font-size: 20px; color: #0b3236; margin-bottom: 6px; }
+  .card .sub { font-size: 13.5px; color: #5b6b70; margin-bottom: 18px; line-height: 1.55; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: #33484d; }
+  input { width: 100%; padding: 12px 13px; border: 1.5px solid #c3d2d0; border-radius: 10px; font-size: 15px; background: #fbfd fd; }
+  input:focus { outline: 2px solid #2dd4bf; border-color: #0f766e; }
+  .btn { display: inline-block; width: 100%; margin-top: 20px; background: #0f766e; color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 15.5px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn.ghost { background: #fff; color: #0f766e; border: 1.5px solid #0f766e; }
+  .hint { margin-top: 14px; font-size: 12.5px; color: #71848a; line-height: 1.55; background: #f2f7f7; border-radius: 10px; padding: 10px 12px; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 4px 12px; }
+  .pill.check { background: #fef3c7; color: #92400e; }
+  .steps { display: flex; gap: 0; margin: 18px 0 6px; }
+  .step { flex: 1; text-align: center; font-size: 12px; color: #71848a; position: relative; padding-top: 22px; }
+  .step::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #c3d2d0; position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+  .step::after { content: ""; height: 3px; background: #dbe5e4; position: absolute; top: 6px; left: calc(-50% + 10px); right: calc(50% + 10px); }
+  .step:first-child::after { display: none; }
+  .step.done { color: #0f766e; font-weight: 700; }
+  .step.done::before { background: #0f766e; }
+  .step.now { color: #92400e; font-weight: 700; }
+  .step.now::before { background: #f59e0b; box-shadow: 0 0 0 4px #fef3c7; }
+  .doc { display: flex; align-items: center; gap: 12px; border: 1px solid #e2eae9; border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+  .doc .ic { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  .ok { background: #dcfce7; } .no { background: #fef3c7; }
+  .doc b { font-size: 14.5px; display: block; }
+  .doc span { font-size: 12.5px; color: #71848a; }
+  .doc .up { margin-left: auto; flex: none; background: #0f766e; color: #fff; border: none; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .doc .st { margin-left: auto; flex: none; font-size: 12.5px; font-weight: 700; color: #15803d; }
+  .rowbtns { display: flex; gap: 10px; margin-top: 20px; }
+  .rowbtns .btn { margin-top: 0; }
+  .sheet { background: #fff; max-width: 820px; margin: 0 auto; padding: 48px 52px; border: 1px solid #d5dede; box-shadow: 0 4px 24px rgba(11,50,54,.08); }
+  .kop { display: flex; gap: 16px; align-items: center; border-bottom: 3.5px double #0b3236; padding-bottom: 14px; }
+  .kop .logo { width: 64px; height: 64px; font-size: 19px; }
+  .kop h3 { font-size: 21px; color: #0b3236; }
+  .kop p { font-size: 12.5px; color: #44565c; line-height: 1.5; }
+  .sheet h4 { text-align: center; margin: 26px 0 4px; font-size: 17px; letter-spacing: 1.5px; color: #0b3236; }
+  .sheet .no { text-align: center; font-size: 13px; color: #5b6b70; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 7px 6px; vertical-align: top; }
+  td.k { width: 34%; color: #44565c; }
+  td.v { font-weight: 600; }
+  .sign { margin-top: 38px; display: flex; justify-content: flex-end; }
+  .sign div { text-align: center; font-size: 13.5px; line-height: 1.6; }
+  .sign .nm { margin-top: 58px; font-weight: 700; text-decoration: underline; }
+  .foot { margin-top: 30px; font-size: 11.5px; color: #71848a; border-top: 1px solid #e2eae9; padding-top: 10px; line-height: 1.6; }
+  .printbar { max-width: 820px; margin: 0 auto 16px; display: flex; gap: 10px; }
+  .printbar .btn { margin-top: 0; width: auto; padding: 11px 20px; }
+  .hidden { display: none; }
+  @media print { .demo-bar, .site-head, .printbar { display: none; } body { background: #fff; } .sheet { box-shadow: none; border: none; } }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <span><b>DEMO</b> · SPMB Advance — tampilan orang tua</span>
+  <span class="seg">
+    <button id="b1" class="on" onclick="show(1)">1 · Masuk Cek Status</button>
+    <button id="b2" onclick="show(2)">2 · Status &amp; Dokumen</button>
+    <button id="b3" onclick="show(3)">3 · Bukti Pendaftaran</button>
+  </span>
+</div>
+
+<div class="site-head">
+  <div class="wrap">
+    <div class="logo">HJ</div>
+    <div>
+      <h1>SMP HEBAT JAYA</h1>
+      <p>Jl. Pendidikan No. 12, Cilodong, Kota Depok</p>
+    </div>
+    <nav><a href="#">Beranda</a><a href="#">Profil</a><a href="#">Berita</a><a href="#" class="act">SPMB</a><a href="#">Kontak</a></nav>
+  </div>
+</div>
+
+<!-- LAYAR 1 -->
+<div class="page" id="s1">
+  <div class="narrow">
+    <div class="card">
+      <h2>Cek Status Pendaftaran</h2>
+      <p class="sub">Masukkan kode pendaftaran yang Anda terima saat mendaftar, nomor WhatsApp, dan tanggal lahir calon siswa.</p>
+      <label>Kode Pendaftaran</label>
+      <input value="SPMB-2027-A3K9P2" style="text-transform:uppercase; letter-spacing:1px; font-weight:600;">
+      <label>Nomor WhatsApp Orang Tua</label>
+      <input value="0812 3456 7890">
+      <label>Tanggal Lahir Calon Siswa</label>
+      <input type="date" value="2014-05-17">
+      <button class="btn" onclick="show(2)">Lihat Status</button>
+      <div class="hint">Tanpa akun dan tanpa kata sandi — cukup tiga data di atas. Kode pendaftaran ada di layar setelah pendaftaran terkirim dan di bukti pendaftaran Anda.</div>
+    </div>
+  </div>
+</div>
+
+<!-- LAYAR 2 -->
+<div class="page hidden" id="s2">
+  <div class="narrow">
+    <div class="card">
+      <p style="font-size:13px; color:#71848a;">Pendaftaran SPMB 2027/2028 · Kode <b style="color:#0b3236;">SPMB-2027-A3K9P2</b></p>
+      <h2 style="margin-top:6px;">Zahra Aulia Putri</h2>
+      <p class="sub" style="margin-bottom:4px;">Asal sekolah: SDN Sukamaju 03 · Terdaftar 12 November 2026</p>
+      <span class="pill check">Status: Sedang Diperiksa</span>
+      <div class="steps">
+        <div class="step done">Terdaftar</div>
+        <div class="step now">Diperiksa</div>
+        <div class="step">Keputusan</div>
+      </div>
+      <h3 style="font-size:15.5px; color:#0b3236; margin-top:16px;">Dokumen</h3>
+      <div class="doc"><div class="ic ok">✓</div><div><b>Akta Kelahiran</b><span>Terunggah 12 Nov 2026</span></div><span class="st">Sudah</span></div>
+      <div class="doc"><div class="ic ok">✓</div><div><b>Kartu Keluarga</b><span>Terunggah 12 Nov 2026</span></div><span class="st">Sudah</span></div>
+      <div class="doc"><div class="ic ok">✓</div><div><b>Pas Foto</b><span>Terunggah 13 Nov 2026</span></div><span class="st">Sudah</span></div>
+      <div class="doc"><div class="ic no">!</div><div><b>Ijazah / SKL</b><span>Belum diunggah — wajib</span></div><button class="up">Unggah</button></div>
+      <div class="doc"><div class="ic no">!</div><div><b>Rapor Terakhir</b><span>Belum diunggah — wajib</span></div><button class="up">Unggah</button></div>
+      <div class="hint">Dokumen boleh difoto langsung dari HP (JPG/PNG/PDF, maks 5 MB per berkas). Pemeriksaan dokumen maksimal 3 hari kerja setelah semua berkas lengkap.</div>
+      <div class="rowbtns">
+        <button class="btn" onclick="show(3)">Cetak Bukti</button>
+        <button class="btn ghost" onclick="show(1)">Keluar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LAYAR 3 -->
+<div class="page hidden" id="s3">
+  <div class="printbar">
+    <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
+    <button class="btn ghost" onclick="show(2)">Kembali ke Status</button>
+  </div>
+  <div class="sheet">
+    <div class="kop">
+      <div class="logo">HJ</div>
+      <div>
+        <h3>SMP HEBAT JAYA</h3>
+        <p>Jl. Pendidikan No. 12, Cilodong, Kota Depok · NPSN 20104599<br>Telepon (021) 7788-1234 · WhatsApp TU 0813-0000-1122</p>
+      </div>
+    </div>
+    <h4>BUKTI PENDAFTARAN SPMB 2027/2028</h4>
+    <p class="no">Kode Pendaftaran: <b>SPMB-2027-A3K9P2</b></p>
+    <table>
+      <tr><td class="k">Nama Calon Siswa</td><td class="v">Zahra Aulia Putri</td></tr>
+      <tr><td class="k">Tanggal Lahir</td><td class="v">17 Mei 2014</td></tr>
+      <tr><td class="k">Jenis Kelamin</td><td class="v">Perempuan</td></tr>
+      <tr><td class="k">Asal Sekolah</td><td class="v">SDN Sukamaju 03</td></tr>
+      <tr><td class="k">Nama Ayah</td><td class="v">Budi Santoso</td></tr>
+      <tr><td class="k">Nama Ibu</td><td class="v">Siti Aminah</td></tr>
+      <tr><td class="k">WhatsApp Orang Tua</td><td class="v">0812-3456-7890</td></tr>
+      <tr><td class="k">Alamat</td><td class="v">Jl. Melati No. 8, Cilodong, Kota Depok</td></tr>
+      <tr><td class="k">Tanggal Daftar</td><td class="v">12 November 2026, 09.41 WIB</td></tr>
+      <tr><td class="k">Status Saat Dicetak</td><td class="v">Sedang Diperiksa</td></tr>
+    </table>
+    <div class="sign">
+      <div>Depok, 14 November 2026<br>Panitia SPMB SMP Hebat Jaya<div class="nm">Drs. H. Ahmad Fauzi, M.Pd.</div>Kepala Sekolah</div>
+    </div>
+    <div class="foot">Simpan bukti ini. Kode pendaftaran + nomor WhatsApp + tanggal lahir calon siswa dipakai untuk memantau status dan mengunggah dokumen di smphebatjaya.sekolahub.id/ppdb/status. Dokumen yang dicetak dari halaman resmi sekolah; status dapat berubah mengikuti hasil pemeriksaan panitia.</div>
+  </div>
+</div>
+
+<script>
+  function show(n) {
+    [1,2,3].forEach(function(i){
+      document.getElementById('s'+i).classList.toggle('hidden', i!==n);
+      document.getElementById('b'+i).classList.toggle('on', i===n);
+    });
+    window.scrollTo(0,0);
+  }
+</script>
+</body>
+</html>
